@@ -321,8 +321,8 @@ function Editor({ session, navigate, onSaved, original, notify }: {
     const [previewOpen, setPreviewOpen] = useState(() => window.matchMedia('(min-width: 980px)').matches);
     const draftRef = useRef(draft);
     const itemInput = useRef<HTMLInputElement>(null);
-    const [lastAddedItemId, setLastAddedItemId] = useState<string>();
-    const lastAddedItem = draft.items?.find(item => item.id === lastAddedItemId);
+    const [addedItem, setAddedItem] = useState<Pick<PartyItem, 'id' | 'name'>>();
+    const itemNotice = useRef<HTMLDivElement>(null);
     const itemCount = draft.items?.length ?? 0;
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -340,13 +340,30 @@ function Editor({ session, navigate, onSaved, original, notify }: {
         return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
     }, [draft.id, photoId]);
     useEffect(() => { api.storeDraft(draft); }, [draft]);
+    useEffect(() => {
+        if (!addedItem) return;
+        const viewport = window.visualViewport;
+        const updatePosition = () => {
+            itemNotice.current?.style.setProperty('--visible-top', `${viewport?.offsetTop ?? 0}px`);
+        };
+        updatePosition();
+        viewport?.addEventListener('resize', updatePosition);
+        viewport?.addEventListener('scroll', updatePosition);
+        const timer = window.setTimeout(() => setAddedItem(undefined), 2000);
+        return () => {
+            window.clearTimeout(timer);
+            viewport?.removeEventListener('resize', updatePosition);
+            viewport?.removeEventListener('scroll', updatePosition);
+        };
+    }, [addedItem]);
     const changeDraft = (build: (current: WebEditorDraft) => WebEditorDraft) => { const next = build(draftRef.current); api.storeDraft(next); draftRef.current = next; setDraft(next); return next; };
     const update = (field: keyof WebEditorDraft, value: unknown) => changeDraft(d => ({ ...d, [field]: value, ...(field === 'pendingItemName' && value && !d.pendingItemId ? { pendingItemId: crypto.randomUUID() } : {}) }));
     const addItem = () => {
-        if (!draftRef.current.pendingItemName?.trim()) return;
-        const itemId = draftRef.current.pendingItemId || crypto.randomUUID();
-        changeDraft(d => includePendingItem(d, () => itemId));
-        setLastAddedItemId(itemId);
+        const name = draftRef.current.pendingItemName?.trim();
+        if (!name) return;
+        const id = draftRef.current.pendingItemId || crypto.randomUUID();
+        changeDraft(d => includePendingItem(d, () => id));
+        setAddedItem({ id, name });
         itemInput.current?.focus();
     };
     const removeItem = (item: PartyItem) => changeDraft(d => ({ ...d, items: d.items?.filter(i => i.id !== item.id), removedItemIds: original?.items.some(i => i.id === item.id) ? [...(d.removedItemIds || []), item.id] : d.removedItemIds }));
@@ -420,9 +437,9 @@ function Editor({ session, navigate, onSaved, original, notify }: {
     <form onSubmit={submit} className="editor-layout">
       <section className="panel form-panel"><div className="form-section-title"><span className="step-number">01</span><h2>Party details</h2></div><label>Party name <span className="required">*</span><input required maxLength={120} placeholder="e.g. Sunday supper at ours" value={draft.title || ''} onChange={e => update('title', e.target.value)}/></label><div className="field-row"><label>Date &amp; time<input type="datetime-local" value={dateInput(draft.date)} onInput={e => update('date', e.currentTarget.value ? new Date(e.currentTarget.value).toISOString() : '')} onChange={e => update('date', e.target.value ? new Date(e.target.value).toISOString() : '')}/></label><label>Party theme<input maxLength={80} placeholder="e.g. Taco Sunday" value={draft.theme || ''} onChange={e => update('theme', e.target.value)}/></label></div>{(!session || session.isAnonymous) && <p className="editor-sign-in-note">Start now. You’ll need to sign in to save your party.</p>}</section>
       <section className="panel form-panel"><div className="form-section-title"><span className="step-number">02</span><h2>Party location</h2></div>{!draft.locationDetails && partyLocationText(draft) ? <div className="legacy-location"><p className="info-label">Saved location</p><p>{partyLocationText(draft)}</p><p className="muted">This saved location stays unchanged unless you replace it. Its address has not been split into fields.</p><button type="button" className="button outline small" onClick={() => update('locationDetails', emptyLocationDetails())}>Replace saved location</button></div> : <><label>Street address<input autoComplete="street-address" maxLength={300} value={draft.locationDetails?.streetAddress || ''} onChange={e => update('locationDetails', { ...(draft.locationDetails || emptyLocationDetails()), streetAddress: e.target.value })}/></label><div className="field-row"><label>City<input autoComplete="address-level2" maxLength={120} value={draft.locationDetails?.city || ''} onChange={e => update('locationDetails', { ...(draft.locationDetails || emptyLocationDetails()), city: e.target.value })}/></label><label>ZIP code<input autoComplete="postal-code" maxLength={20} value={draft.locationDetails?.zipCode || ''} onChange={e => update('locationDetails', { ...(draft.locationDetails || emptyLocationDetails()), zipCode: e.target.value })}/></label></div></>}<label>A note for your guests<textarea rows={4} maxLength={4000} placeholder="e.g. Lunch is outside. Bring a chair." value={draft.notes || ''} onChange={e => update('notes', e.target.value)}/></label></section>
-      <section className="panel form-panel"><div className="form-section-title"><span className="step-number">03</span><h2>Add Party items or Gift ideas</h2></div><p className="muted">Give guests a few ideas for what to bring. Guests can add their own items and you can add more later.</p><div className="item-entry-status" role="status">
-        <span className="item-entry-latest" title={lastAddedItem?.name}>{lastAddedItem ? `Added: ${lastAddedItem.name}` : 'Items on list'}</span>
-        <span className="item-entry-count">{itemCount} {itemCount === 1 ? 'item' : 'items'}</span>
+      <section className="panel form-panel"><div className="form-section-title"><span className="step-number">03</span><h2>Add Party items or Gift ideas</h2></div><p className="muted">Give guests a few ideas for what to bring. Guests can add their own items and you can add more later.</p><p className="item-entry-count">{itemCount} {itemCount === 1 ? 'item' : 'items'} on list</p>
+      <div role="status" aria-atomic="true" ref={itemNotice} className={addedItem ? 'toast item-added-toast' : 'sr-only'}>
+        {addedItem && <span key={addedItem.id} className="item-added-message"><Icon name="check" size={19}/>Added: {addedItem.name}</span>}
       </div><div className="add-item-row" onKeyDown={event => {
         if (event.key === 'Enter' && event.target instanceof HTMLInputElement && !event.nativeEvent.isComposing) {
             event.preventDefault();
