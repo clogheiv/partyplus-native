@@ -230,6 +230,15 @@ input:disabled { background: #eeeae0; color: #5c5a54; }
 .field-row label { min-width: 0; }
 .form-panel label:last-child, .field-row label { margin-bottom: 0; }
 .form-panel > .muted { margin-top: -9px; margin-bottom: 23px; }
+.item-entry-count { margin: 0 0 9px; color: var(--muted); font-size: 13px; }
+.toast.item-added-toast {
+  top: calc(var(--visible-top, 0px) + env(safe-area-inset-top, 0px) + 12px);
+  bottom: auto;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.item-added-message { display: flex; align-items: center; gap: 10px; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.item-added-message > svg { color: var(--sun); }
 .add-item-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
 .add-item-row label { margin-bottom: 0; }
 .grow { flex: 1; min-width: 0; }
@@ -656,10 +665,16 @@ input:disabled { background: #eeeae0; color: #5c5a54; }
   input::placeholder, textarea::placeholder { font-size: 14px; }
   .field-row { grid-template-columns: 1fr; gap: 22px; }
   .form-panel > .muted { font-size: 16px; margin-bottom: 23px; }
-  .add-item-row { gap: 13px; }
-  .add-item-row > .grow { flex-basis: 100%; }
-  .quantity-field { width: 100%; }
-  .add-item-button { padding: 13px 15px; min-width: 112px; }
+  .add-item-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas: "item add" "amount amount";
+    gap: 13px 10px;
+  }
+  .add-item-row > .grow { grid-area: item; min-width: 0; }
+  .add-item-row > .quantity-field { grid-area: amount; width: 100%; }
+  .add-item-row > .add-item-button { grid-area: add; padding: 12px 10px; min-height: 48px; gap: 6px; }
+  .add-item-row > .add-item-button svg { width: 16px; height: 16px; }
   .pending-item-note { font-size: 12px; }
   .edit-items strong { font-size: 16px; }
   .edit-items small, .remove-button { font-size: 12px; }
