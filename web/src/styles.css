@@ -234,13 +234,11 @@ input:disabled { background: #eeeae0; color: #5c5a54; }
 .add-item-row label { margin-bottom: 0; }
 .grow { flex: 1; min-width: 0; }
 .add-item-row > .grow { flex-basis: 55%; }
-.quantity-field { width: 120px; }
+.quantity-field { width: 210px; max-width: 100%; }
 .add-item-button { min-height: 48px; flex-grow: 1; }
 .add-item-button svg { width: 19px; height: 19px; }
 .pending-item-note { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.65; color: #454f96; margin: 14px 0 0; }
 .pending-item-note svg { margin-top: 2px; }
-.pending-item-error { color: #9b2825; margin: 12px 0 0; font-size: 14px; }
-.add-item-row input[aria-invalid="true"] { border-color: #9b2825; }
 .edit-items { list-style: none; padding: 0; margin: 21px 0 0; counter-reset: edit; }
 .edit-items li { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px 0; border-top: 1px solid var(--line); }
 .edit-items li > span:first-child { min-width: 0; }
@@ -660,7 +658,7 @@ input:disabled { background: #eeeae0; color: #5c5a54; }
   .form-panel > .muted { font-size: 16px; margin-bottom: 23px; }
   .add-item-row { gap: 13px; }
   .add-item-row > .grow { flex-basis: 100%; }
-  .quantity-field { width: auto; flex: 1; min-width: 100px; }
+  .quantity-field { width: 100%; }
   .add-item-button { padding: 13px 15px; min-width: 112px; }
   .pending-item-note { font-size: 12px; }
   .edit-items strong { font-size: 16px; }

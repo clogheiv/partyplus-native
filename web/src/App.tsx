@@ -321,11 +321,6 @@ function Editor({ session, navigate, onSaved, original, notify }: {
     const draftRef = useRef(draft);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
-    const itemInput = useRef<HTMLInputElement>(null);
-    const itemRow = useRef<HTMLDivElement>(null);
-    const [showItemError, setShowItemError] = useState(false);
-    const needsItemName = (current: WebEditorDraft) => Boolean(current.pendingItemQty?.trim() && !current.pendingItemName?.trim());
-    const itemError = showItemError && needsItemName(draft);
     const [photoBusy, setPhotoBusy] = useState(false);
     const [photoError, setPhotoError] = useState('');
     const [photoPreview, setPhotoPreview] = useState<string>();
@@ -341,10 +336,7 @@ function Editor({ session, navigate, onSaved, original, notify }: {
     }, [draft.id, photoId]);
     useEffect(() => { api.storeDraft(draft); }, [draft]);
     const changeDraft = (build: (current: WebEditorDraft) => WebEditorDraft) => { const next = build(draftRef.current); api.storeDraft(next); draftRef.current = next; setDraft(next); return next; };
-    const update = (field: keyof WebEditorDraft, value: unknown) => {
-        const next = changeDraft(d => ({ ...d, [field]: value, ...(field === 'pendingItemName' && value && !d.pendingItemId ? { pendingItemId: crypto.randomUUID() } : {}) }));
-        if (!needsItemName(next)) setShowItemError(false);
-    };
+    const update = (field: keyof WebEditorDraft, value: unknown) => changeDraft(d => ({ ...d, [field]: value, ...(field === 'pendingItemName' && value && !d.pendingItemId ? { pendingItemId: crypto.randomUUID() } : {}) }));
     const addItem = () => changeDraft(d => includePendingItem(d, () => crypto.randomUUID()));
     const removeItem = (item: PartyItem) => changeDraft(d => ({ ...d, items: d.items?.filter(i => i.id !== item.id), removedItemIds: original?.items.some(i => i.id === item.id) ? [...(d.removedItemIds || []), item.id] : d.removedItemIds }));
     const selectPhoto = async (file: File) => {
@@ -382,15 +374,19 @@ function Editor({ session, navigate, onSaved, original, notify }: {
         void onSaved().catch(() => {});
         if (original) notify('Changes saved.');
     };
-    const submit = async (e: FormEvent) => { e.preventDefault(); setError(''); if (photoBusy) { setError('Wait for your photo to finish preparing before saving.'); return; } if (needsItemName(draftRef.current)) {
-        setShowItemError(true);
-        itemRow.current?.scrollIntoView({ block: 'center' });
-        itemInput.current?.focus({ preventScroll: true });
-        return;
-    } const prepared = changeDraft(d => includePendingItem(d, () => crypto.randomUUID())); if (!session || session.isAnonymous) {
-        navigate('/account?next=' + encodeURIComponent(original ? `/party/${original.id}?edit=1` : '/create'));
-        return;
-    } setBusy(true); try {
+    const submit = async (e: FormEvent) => { e.preventDefault(); setError(''); if (photoBusy) { setError('Wait for your photo to finish preparing before saving.'); return; }
+        const prepared = changeDraft(d => ({
+            ...includePendingItem(d, () => crypto.randomUUID()),
+            pendingItemName: '',
+            pendingItemQty: '',
+            pendingItemId: undefined,
+        }));
+        if (!session || session.isAnonymous) {
+            navigate('/account?next=' + encodeURIComponent(original ? `/party/${original.id}?edit=1` : '/create'));
+            return;
+        }
+        setBusy(true);
+        try {
         const now = new Date().toISOString();
         const { pendingItemName, pendingItemQty, pendingItemId, ...fields } = prepared;
         const imageId = normalizeAppearance(fields.appearance).image?.id;
@@ -413,10 +409,10 @@ function Editor({ session, navigate, onSaved, original, notify }: {
     <form onSubmit={submit} className="editor-layout">
       <section className="panel form-panel"><div className="form-section-title"><span className="step-number">01</span><h2>Party details</h2></div><label>Party name <span className="required">*</span><input required maxLength={120} placeholder="e.g. Sunday supper at ours" value={draft.title || ''} onChange={e => update('title', e.target.value)}/></label><div className="field-row"><label>Date &amp; time<input type="datetime-local" value={dateInput(draft.date)} onInput={e => update('date', e.currentTarget.value ? new Date(e.currentTarget.value).toISOString() : '')} onChange={e => update('date', e.target.value ? new Date(e.target.value).toISOString() : '')}/></label><label>Party theme<input maxLength={80} placeholder="e.g. Taco Sunday" value={draft.theme || ''} onChange={e => update('theme', e.target.value)}/></label></div>{(!session || session.isAnonymous) && <p className="editor-sign-in-note">Start now. You’ll need to sign in to save your party.</p>}</section>
       <section className="panel form-panel"><div className="form-section-title"><span className="step-number">02</span><h2>Party location</h2></div>{!draft.locationDetails && partyLocationText(draft) ? <div className="legacy-location"><p className="info-label">Saved location</p><p>{partyLocationText(draft)}</p><p className="muted">This saved location stays unchanged unless you replace it. Its address has not been split into fields.</p><button type="button" className="button outline small" onClick={() => update('locationDetails', emptyLocationDetails())}>Replace saved location</button></div> : <><label>Street address<input autoComplete="street-address" maxLength={300} value={draft.locationDetails?.streetAddress || ''} onChange={e => update('locationDetails', { ...(draft.locationDetails || emptyLocationDetails()), streetAddress: e.target.value })}/></label><div className="field-row"><label>City<input autoComplete="address-level2" maxLength={120} value={draft.locationDetails?.city || ''} onChange={e => update('locationDetails', { ...(draft.locationDetails || emptyLocationDetails()), city: e.target.value })}/></label><label>ZIP code<input autoComplete="postal-code" maxLength={20} value={draft.locationDetails?.zipCode || ''} onChange={e => update('locationDetails', { ...(draft.locationDetails || emptyLocationDetails()), zipCode: e.target.value })}/></label></div></>}<label>A note for your guests<textarea rows={4} maxLength={4000} placeholder="e.g. Lunch is outside. Bring a chair." value={draft.notes || ''} onChange={e => update('notes', e.target.value)}/></label></section>
-      <section className="panel form-panel"><div className="form-section-title"><span className="step-number">03</span><h2>Add Party items or Gift ideas</h2></div><p className="muted">Give guests a few ideas for what to bring. Guests can add their own items and you can add more later.</p><div ref={itemRow}><div className="add-item-row"><label className="grow">Item<input ref={itemInput} aria-invalid={itemError || undefined} aria-describedby={itemError ? "pending-item-error" : undefined} autoComplete="off" value={draft.pendingItemName || ''} maxLength={120} placeholder="A big green salad" onChange={e => update('pendingItemName', e.target.value)} onKeyDown={e => { if (e.key === 'Enter') {
+      <section className="panel form-panel"><div className="form-section-title"><span className="step-number">03</span><h2>Add Party items or Gift ideas</h2></div><p className="muted">Give guests a few ideas for what to bring. Guests can add their own items and you can add more later.</p><div className="add-item-row"><label className="grow">Item<input autoComplete="off" value={draft.pendingItemName || ''} maxLength={120} placeholder="A big green salad" onChange={e => update('pendingItemName', e.target.value)} onKeyDown={e => { if (e.key === 'Enter') {
         e.preventDefault();
         addItem();
-    } }}/></label><label className="quantity-field">Quantity (optional)<input autoComplete="off" value={draft.pendingItemQty || ''} maxLength={60} placeholder="Serves 6" onChange={e => update('pendingItemQty', e.target.value)}/></label><button type="button" className="button secondary add-item-button" aria-label="Add item" onClick={addItem} disabled={!draft.pendingItemName?.trim()}><Icon name="plus"/><span>Add item</span></button></div>{itemError && <p id="pending-item-error" className="pending-item-error" role="alert">Enter an item name for that quantity, or clear the quantity before saving.</p>}</div>{draft.pendingItemName?.trim() && <p className="pending-item-note"><Icon name="check" size={16}/>This item is ready to add. Save your party to include it, or select Add item to keep building your list.</p>}<ul className="edit-items">{draft.items?.map(item => <li key={item.id}><span><strong>{item.name}</strong>{item.qty && <small>{item.qty}</small>}{item.claimedBy && <small>Being brought by {item.claimedBy}</small>}</span>{item.claimedBy || item.claimedByUserId ? <span className="badge subtle">CLAIMED</span> : <button type="button" className="remove-button" aria-label={`Remove ${item.name}`} onClick={() => removeItem(item)}>Remove</button>}</li>)}</ul></section>
+    } }}/></label><label className="quantity-field">How much to bring? (optional)<input autoComplete="off" value={draft.pendingItemQty || ''} maxLength={60} placeholder="e.g. 2 bags or serves 10" onChange={e => update('pendingItemQty', e.target.value)}/></label><button type="button" className="button secondary add-item-button" aria-label="Add item" onClick={addItem} disabled={!draft.pendingItemName?.trim()}><Icon name="plus"/><span>Add item</span></button></div>{draft.pendingItemName?.trim() && <p className="pending-item-note"><Icon name="check" size={16}/>This item is ready to add. Save your party to include it, or select Add item to keep building your list.</p>}<ul className="edit-items">{draft.items?.map(item => <li key={item.id}><span><strong>{item.name}</strong>{item.qty && <small>{item.qty}</small>}{item.claimedBy && <small>Being brought by {item.claimedBy}</small>}</span>{item.claimedBy || item.claimedByUserId ? <span className="badge subtle">CLAIMED</span> : <button type="button" className="remove-button" aria-label={`Remove ${item.name}`} onClick={() => removeItem(item)}>Remove</button>}</li>)}</ul></section>
       <section id="party-appearance-settings" className="panel form-panel appearance-panel"><div className="form-section-title"><span className="step-number">04</span><h2>Party appearance</h2><span className="badge subtle">OPTIONAL</span></div><p className="muted">{draft.appearance?.layout === 'photo' && photoId ? 'Frame the photo for your invitation.' : 'Choose a design or upload your own image.'}</p><AppearanceControls value={draft.appearance} onChange={appearance => { update('appearance', appearance); setPreviewOpen(true); }} photoUrl={photoPreview || api.partyPhotoUrl(photoId)} onPhotoSelected={file => { void selectPhoto(file); }} onPhotoRemoved={removePhoto} uploadBusy={photoBusy || busy} uploadError={photoError} onPreview={() => {
           setPreviewOpen(true);
           requestAnimationFrame(() => {
