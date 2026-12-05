@@ -5,27 +5,68 @@ const databaseName='partyplus.web.media.v1';
 const storeName='images';
 const sourceLimit=20_000_000;
 export const partyPhotoLimit=1_500_000;
+const photoTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'] as const;
+const heicBrands = ['heic', 'heix', 'hevc', 'hevx'];
+const heifBrands = ['mif1', 'msf1'];
+function hasPhotoBrand(bytes: Uint8Array, brands: string[]) {
+ const readTag = (offset: number) => String.fromCharCode(...bytes.slice(offset, offset + 4));
+ if (bytes.length < 16 || readTag(4) !== 'ftyp') return false;
+ const boxSize = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0);
+ if (boxSize < 16) return false;
+ const tags = [readTag(8)];
+ for (let offset = 16; offset + 4 <= Math.min(boxSize, bytes.length); offset += 4) tags.push(readTag(offset));
+ if (tags.includes('avif') || tags.includes('avis')) return false;
+ return tags.some(tag => brands.includes(tag));
+}
+
 export function validatePhotoHeader(bytes:Uint8Array,mime:string){
  const jpeg=bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff;
  const png=bytes.slice(0,8).every((byte,index)=>byte===[137,80,78,71,13,10,26,10][index])&&bytes.length>=8;
  const webp=String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP';
- return mime==='image/jpeg'?jpeg:mime==='image/png'?png:mime==='image/webp'?webp:false;
+ if (mime === 'image/jpeg') return jpeg;
+ if (mime === 'image/png') return png;
+ if (mime === 'image/webp') return webp;
+ if (mime === 'image/heic') return hasPhotoBrand(bytes, heicBrands);
+ if (mime === 'image/heif') return hasPhotoBrand(bytes, [...heicBrands, ...heifBrands]);
+ return false;
 }
 export function photoDimensions(width:number,height:number){
  if(!width||!height||width*height>48_000_000)throw Error('Choose a photo under 48 megapixels.');
  const scale=Math.min(1,1600/Math.max(width,height));
  return {width:Math.max(1,Math.round(width*scale)),height:Math.max(1,Math.round(height*scale))};
 }
+async function readPhoto(file: Blob): Promise<{ source: CanvasImageSource; width: number; height: number; close: () => void }> {
+ try {
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
+ } catch {
+  // Safari's image element may decode a camera photo even when ImageBitmap cannot.
+  const url = URL.createObjectURL(file);
+  try {
+   const image = new Image();
+   image.src = url;
+   await image.decode();
+   return { source: image, width: image.naturalWidth, height: image.naturalHeight, close: () => URL.revokeObjectURL(url) };
+  } catch {
+   URL.revokeObjectURL(url);
+   throw Error('This browser could not open the photo. Try Safari on your iPhone or use a JPEG copy.');
+  }
+ }
+}
+
 export async function preparePartyPhoto(file:File):Promise<Blob>{
  if(file.size>sourceLimit)throw Error('Choose a photo under 20 MB.');
- if(!validatePhotoHeader(new Uint8Array(await file.slice(0,16).arrayBuffer()),file.type))throw Error('Choose a JPEG, PNG or WebP photo. Convert HEIC photos to JPEG first.');
- let image:ImageBitmap;
- try{image=await createImageBitmap(file,{imageOrientation:'from-image'});}catch{throw Error('This photo could not be opened. Try a JPEG, PNG or WebP copy.');}
+ const header = new Uint8Array(await file.slice(0, 128).arrayBuffer());
+ const mime = (!file.type || file.type === 'application/octet-stream')
+  ? photoTypes.find(type => validatePhotoHeader(header, type))
+  : file.type;
+ if (!mime || !validatePhotoHeader(header, mime)) throw Error('Choose a JPEG, PNG, WebP, or HEIC photo.');
+ const image = await readPhoto(file.type === mime ? file : file.slice(0, file.size, mime));
  try{
   const size=photoDimensions(image.width,image.height);
   const canvas=document.createElement('canvas');canvas.width=size.width;canvas.height=size.height;
   const context=canvas.getContext('2d');if(!context)throw Error('This browser could not prepare the photo. Try another browser.');
-  context.fillStyle='#ffffff';context.fillRect(0,0,size.width,size.height);context.drawImage(image,0,0,size.width,size.height);
+  context.fillStyle='#ffffff';context.fillRect(0,0,size.width,size.height);context.drawImage(image.source,0,0,size.width,size.height);
   for(const quality of [.86,.76,.66,.56]){
    const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(Error('The photo could not be prepared. Try another image.')),'image/jpeg',quality));
    if(blob.size<=partyPhotoLimit)return blob;

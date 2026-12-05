@@ -1,0 +1,222 @@
+.party-dashboard {
+  --card-border: #cbd4e3;
+  --card-text: #172541;
+  max-width: 1112px;
+  margin-inline: auto;
+}
+
+.party-dashboard .dashboard-intro {
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.party-dashboard .dashboard-intro h1,
+.host-overview h1 {
+  margin: 0;
+  color: #172541;
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  font-size: clamp(38px, 5vw, 60px);
+  font-weight: 700;
+  letter-spacing: -.05em;
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+}
+
+.party-dashboard .new-party-button {
+  min-height: 52px;
+  padding: 13px 21px;
+  font-size: 17px;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #101d68;
+}
+
+.party-dashboard .parties-section { margin-top: 0; }
+
+.party-dashboard .list-toolbar {
+  align-items: flex-end;
+  border-color: var(--card-border);
+}
+
+.party-dashboard .list-section-label h2 { font-weight: 700; }
+.party-dashboard .list-section-label > span { font-size: 14px; }
+
+.party-card-list { display: grid; gap: 16px; }
+
+.party-card,
+.host-overview {
+  display: grid;
+  grid-template-columns: minmax(160px, 25%) minmax(0, 1fr);
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #cbd4e3;
+  border-radius: 18px;
+  box-shadow: 0 4px 14px #1725410b;
+}
+
+.party-card > .appearance-thumbnail,
+.host-overview > .appearance-thumbnail { align-self: stretch; height: auto; }
+
+.party-card > .appearance-thumbnail .ap-photo-frame,
+.host-overview > .appearance-thumbnail .ap-photo-frame {
+  height: 100%;
+  min-height: 100%;
+}
+
+.party-card-body,
+.host-overview-body {
+  min-width: 0;
+  padding: 20px 24px;
+}
+
+.party-card-next {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 9px;
+  background: #e9eeff;
+  color: #263f9d;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.party-card h3 {
+  font-size: clamp(22px, 3vw, 29px);
+  margin: 0 0 12px;
+  letter-spacing: -.035em;
+  color: var(--card-text);
+  overflow-wrap: anywhere;
+}
+
+.party-card-facts,
+.party-card-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #465670;
+}
+
+.party-card-facts > span,
+.party-card-facts > a { display: inline-flex; align-items: center; gap: 7px; overflow-wrap: anywhere; }
+.party-card-status:not(:empty) { margin-top: 9px; font-size: 14px; }
+
+.party-card-actions,
+.host-overview-actions,
+.invite-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.party-card-actions .button,
+.host-overview-actions .button,
+.invite-dialog-actions .button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 9px;
+}
+
+.party-empty {
+  border-radius: 18px;
+  background: #fff;
+  color: var(--card-text);
+}
+
+.party-empty > svg { color: var(--cobalt); margin-bottom: 15px; }
+.party-empty h2 { font-family: inherit; font-size: 24px; letter-spacing: -.03em; }
+
+.party-details .party-toolbar { margin-bottom: 12px; }
+.party-created {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 16px;
+  margin-bottom: 15px;
+  border: 1px solid #bbc9f7;
+  border-radius: 10px;
+  background: #edf2ff;
+  color: #1a347e;
+}
+.party-created strong, .party-created span { display: block; }
+.party-created span { margin-top: 3px; line-height: 1.5; }
+
+.host-overview { margin-bottom: 14px; }
+.host-note { margin: 12px 0 0; color: #465670; white-space: pre-wrap; overflow-wrap: anywhere; }
+.host-overview h1 { font-size: clamp(32px, 4vw, 54px); margin-bottom: 12px; }
+
+.host-invitation-preview {
+  margin-bottom: 24px;
+  border: 1px solid #cbd4e3;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+.host-invitation-preview summary {
+  min-height: 48px;
+  padding: 13px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.host-invitation-preview summary:focus-visible { outline-offset: -4px; }
+.party-details .party-layout:not(:has(> .rsvp-panel)) { display: block; }
+.party-details .detail-panel, .party-details .rsvp-panel { border-radius: 14px; }
+.party-details .event-actionbar > div { justify-content: flex-start; }
+.host-settings { margin-top: 22px; }
+.host-settings .party-management { margin-top: 8px; }
+.host-settings .delete-confirm { margin: 0; padding: 0; border: 0; }
+.host-settings .delete-confirm > div { display: flex; flex-wrap: wrap; gap: 14px; }
+
+.invite-dialog {
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 22px;
+  border: 1px solid #b7c3d6;
+  border-radius: 16px;
+  background: #fff;
+  color: #172541;
+  box-shadow: 0 18px 60px #08111f55;
+}
+.invite-dialog::backdrop { background: #08111f9c; }
+.invite-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.invite-dialog h2 { margin: 0; font: 700 26px/1.15 "Space Grotesk", sans-serif; letter-spacing: -.03em; }
+.invite-dialog-heading form { margin: 0; }
+.invite-dialog p { margin: 0; font-size: 15px; }
+.invite-dialog-outlets { display: flex; flex-wrap: wrap; gap: 0 17px; margin: 8px 0; }
+.invite-dialog-outlets a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cobalt); }
+.invite-dialog input { font-size: 16px; }
+.invite-dialog .invite-dialog-feedback { margin-top: 12px; font-weight: 600; }
+
+@media (max-width: 640px) {
+  main:has(.party-dashboard, .party-details) { padding-top: 21px; }
+  .party-dashboard .dashboard-intro { flex-wrap: nowrap; align-items: center; margin-bottom: 16px; }
+  .party-dashboard .dashboard-intro h1 { font-size: clamp(29px, 8.5vw, 38px); }
+  .party-dashboard .new-party-button { width: auto; min-height: 46px; padding: 9px 12px; font-size: 14px; gap: 5px; }
+  .party-dashboard .new-party-button svg { width: 18px; height: 18px; }
+  .party-dashboard .list-toolbar { align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+  .party-dashboard .party-list-tools { width: auto; flex: 1 1 auto; padding-bottom: 11px; }
+  .party-dashboard .party-list-tools:has(.party-search) { flex-basis: 100%; }
+  .party-dashboard .tabs { width: auto; flex: 0 1 auto; gap: 13px; }
+  .party-dashboard .tabs button { gap: 5px; padding-inline: 0; }
+  .party-dashboard .past-parties-button { padding-inline: 8px; white-space: nowrap; }
+  .party-dashboard .past-parties-button > span { min-width: 19px; }
+  .party-card, .host-overview { grid-template-columns: minmax(0, 1fr); border-radius: 14px; }
+  .party-card > .appearance-thumbnail { height: 100px; min-height: 0; }
+  .host-overview > .appearance-thumbnail { height: 110px; min-height: 0; }
+  .party-card-body, .host-overview-body { padding: 14px 15px 16px; }
+  .party-card h3 { margin-bottom: 8px; }
+  .party-card-facts { gap: 5px 12px; }
+  .party-card-actions > .button, .host-overview-actions > .button { flex: 1; }
+  .party-details .party-toolbar { margin-bottom: 6px; }
+  .party-created { padding: 10px 12px; font-size: 14px; }
+}
+
+@media (max-width: 360px) {
+  .party-dashboard .dashboard-intro { flex-wrap: wrap; }
+  .party-dashboard .new-party-button { flex: 1; }
+}
+
+.invite-dialog label { margin-top: 12px; }
+.party-dashboard .tabs button { min-height: 46px; }
+.party-dashboard .party-empty { padding-block: 36px; }
