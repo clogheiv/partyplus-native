@@ -239,6 +239,8 @@ input:disabled { background: #eeeae0; color: #5c5a54; }
 .add-item-button svg { width: 19px; height: 19px; }
 .pending-item-note { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.65; color: #454f96; margin: 14px 0 0; }
 .pending-item-note svg { margin-top: 2px; }
+.pending-item-error { color: #9b2825; margin: 12px 0 0; font-size: 14px; }
+.add-item-row input[aria-invalid="true"] { border-color: #9b2825; }
 .edit-items { list-style: none; padding: 0; margin: 21px 0 0; counter-reset: edit; }
 .edit-items li { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px 0; border-top: 1px solid var(--line); }
 .edit-items li > span:first-child { min-width: 0; }
@@ -1056,7 +1058,6 @@ h1, h2, .feature-copy h2, .dashboard-intro h1, .page-heading h1,
 .next-party-appearance .appearance-thumbnail > .ap-original-icon { width: 135px; max-width: 40%; }
 .appearance-panel .form-section-title { flex-wrap: wrap; }
 .appearance-panel .form-section-title h2 { flex: 1; }
-.appearance-panel > .text-button { margin-top: 12px; }
 .preview-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .preview-title-row h2 { font-family: "Space Grotesk", "Segoe UI", sans-serif; font-size: 19px; line-height: 1.4; letter-spacing: -.3px; word-spacing: normal; margin: 0; }
 .preview-change-image { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 9px 12px; border: 1px solid var(--cobalt); color: var(--cobalt); background: var(--white); font-size: 14px; font-weight: 600; line-height: 1.5; }
