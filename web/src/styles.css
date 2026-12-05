@@ -230,6 +230,9 @@ input:disabled { background: #eeeae0; color: #5c5a54; }
 .field-row label { min-width: 0; }
 .form-panel label:last-child, .field-row label { margin-bottom: 0; }
 .form-panel > .muted { margin-top: -9px; margin-bottom: 23px; }
+.item-entry-status { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 9px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.item-entry-latest { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 600; }
+.item-entry-count { flex: none; }
 .add-item-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
 .add-item-row label { margin-bottom: 0; }
 .grow { flex: 1; min-width: 0; }
