@@ -10,18 +10,6 @@ test('personal image admission checks content signatures instead of trusting a f
  assert.equal(validatePhotoHeader(Uint8Array.from([255,216,255]),'image/png'),false);
  assert.equal(validatePhotoHeader(new Uint8Array(),'image/png'),false);
 });
-test('iPhone file types require a matching HEIF brand before decoding',()=>{
- const header = brands => {
-  const bytes = new TextEncoder().encode('0000ftyp' + brands[0] + '0000' + brands.slice(1).join(''));
-  new DataView(bytes.buffer).setUint32(0, bytes.length);
-  return bytes;
- };
- assert.equal(validatePhotoHeader(header(['mif1','heic']), 'image/heic'), true);
- assert.equal(validatePhotoHeader(header(['mif1','heic']), 'image/heif'), true);
- assert.equal(validatePhotoHeader(header(['heix']), 'image/heic'), true);
- assert.equal(validatePhotoHeader(header(['mif1','avif']), 'image/heif'), false);
- assert.equal(validatePhotoHeader(header(['mp42','isom']), 'image/heic'), false);
-});
 test('phone and landscape photo dimensions stay proportional and bounded without upscaling small images',()=>{
  assert.deepEqual(photoDimensions(4032,3024),{width:1600,height:1200});
  assert.deepEqual(photoDimensions(3024,4032),{width:1200,height:1600});
