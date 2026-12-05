@@ -421,7 +421,7 @@ function Editor({ session, navigate, onSaved, original, notify }: {
               preview?.focus({ preventScroll: true });
           });
       }}/></section>
-      <aside className="editor-preview"><div className="preview-heading"><div className="preview-title-row"><h2 id="invitation-preview-heading" tabIndex={-1}>Invitation preview</h2><button type="button" className="preview-change-image" onClick={changePreviewImage}>Change image<Icon name="arrow" size={16}/></button></div><p className="preview-save-note">Preview only. Changes apply after you save.</p><button type="button" className="preview-toggle" aria-expanded={previewOpen} aria-controls="live-invitation-preview" onClick={() => setPreviewOpen(value => !value)}><span>{previewOpen ? 'Hide preview' : 'Show preview'}</span><Icon name="chevron" size={18}/></button></div>{previewOpen && <div id="live-invitation-preview"><InvitationPoster party={draft} preview photoUrl={photoPreview}/><div className="preview-receipt"><span><Icon name="calendar" size={17}/>{dateLabel(draft.date)}</span><span><Icon name="pin" size={17}/>{partyLocationText(draft) || 'Your place goes here'}</span><span><Icon name="check" size={17}/>{(draft.items?.length || 0) + (draft.pendingItemName?.trim() ? 1 : 0)} things to bring</span></div><p className="preview-fineprint">{original ? 'Guests see this design and image after you click Save changes.' : 'Your design and image are applied when you create the party. Guests can then open its invitation in their browser.'}</p></div>}</aside>
+      <aside className="editor-preview"><div className="preview-heading"><div className="preview-title-row"><h2 id="invitation-preview-heading" tabIndex={-1}>Invitation preview</h2><button type="button" className="preview-change-image" onClick={changePreviewImage}>Change image<Icon name="arrow" size={16}/></button></div><p className="preview-save-note">Preview only. Changes apply after you save.</p><button type="button" className="preview-toggle" aria-expanded={previewOpen} aria-controls="live-invitation-preview" onClick={() => setPreviewOpen(value => !value)}><span>{previewOpen ? 'Hide preview' : 'Show preview'}</span><Icon name="chevron" size={18}/></button></div>{previewOpen && <div id="live-invitation-preview"><InvitationPoster party={draft} preview photoUrl={photoPreview}/><div className="preview-receipt"><span><Icon name="calendar" size={17}/>{dateLabel(draft.date)}</span><span><Icon name="pin" size={17}/>{partyLocationText(draft) || 'Your place goes here'}</span><span><Icon name="check" size={17}/>{(draft.items?.length || 0) + (draft.pendingItemName?.trim() ? 1 : 0)} things to bring</span></div><p className="preview-fineprint">{original ? 'Guests see this design and image after you click Save changes.' : 'Your design and image are applied when you save the party.'}</p></div>}</aside>
       <div className="editor-save">
       {error && <Notice kind="error">{error}</Notice>}{draft.id && api.hasPending(draft.id) && <Notice kind="warning">Your change is saved in this browser and still needs confirmation. <button className="text-button" type="button" disabled={busy} onClick={async () => { setBusy(true); setError(''); try {
         const latest = await api.retry(draft.id!);
@@ -433,7 +433,7 @@ function Editor({ session, navigate, onSaved, original, notify }: {
     }
     finally {
         setBusy(false);
-    } }}>Retry saved change</button></Notice>}<div className="form-actions"><span>{original ? 'Changes are shared with your guests.' : 'Draft saved in this browser'}</span><button className="button primary" type="submit" disabled={busy || photoBusy || !draft.title?.trim()}>{busy ? 'Saving…' : photoBusy ? 'Preparing photo…' : original ? 'Save changes' : session && !session.isAnonymous ? 'Create party' : 'Sign in & create'}<Icon name="arrow" size={17}/></button></div></div>
+    } }}>Retry saved change</button></Notice>}<div className="form-actions"><span>{original ? 'Changes are shared with your guests.' : 'Save your party now and invite people whenever you’re ready.'}</span><button className="button primary" type="submit" disabled={busy || photoBusy || !draft.title?.trim()}>{busy ? 'Saving…' : photoBusy ? 'Preparing photo…' : original ? 'Save changes' : 'Save party'}<Icon name="arrow" size={17}/></button></div></div>
     </form>
   </>;
 }
@@ -454,7 +454,8 @@ function PartyPage({ id, justCreated, session, refresh, joined, navigate, notify
     const [busy, setBusy] = useState('');
     const [didJoin, setDidJoin] = useState(joined);
     const [confirmDelete, setConfirmDelete] = useState(false);
-    const [manageOpen, setManageOpen] = useState(false);
+    const deleteButton = useRef<HTMLButtonElement>(null);
+    const deleteHeading = useRef<HTMLHeadingElement>(null);
     const [name, setName] = useState('');
     const [status, setStatus] = useState<PartyRsvpStatus>('yes');
     const [count, setCount] = useState(1);
@@ -512,11 +513,11 @@ function PartyPage({ id, justCreated, session, refresh, joined, navigate, notify
     const editParty = () => navigate(partyPath(id) + '?edit=1');
     return <div className="party-details">
       <div className="party-toolbar">
-        <button className="back-link" onClick={() => navigate('/')}><Icon name="back" size={17}/>My parties</button>
+        <button className="back-link" onClick={() => navigate('/')}><Icon name="back" size={17}/>Back to My Parties</button>
         <button className="text-button" disabled={!!busy} onClick={() => act('refresh', async () => { await refreshParty(); await refresh(); notify('Party details refreshed.'); })}>{busy === 'refresh' ? 'Refreshing…' : 'Refresh party'}</button>
       </div>
       {host ? <>
-        {justCreated && <div className="party-created" role="status"><Icon name="check" size={22}/><div><strong>Party created</strong><span>Find this party anytime under Hosting in My parties.</span></div></div>}
+        {justCreated && <div className="party-created" role="status"><Icon name="check" size={22}/><div><strong>Party saved.</strong><span>You can find it under My Parties → Hosting.</span></div></div>}
         <section className="host-overview">
           <PartyArtwork party={party}/>
           <div className="host-overview-body">
@@ -563,16 +564,21 @@ function PartyPage({ id, justCreated, session, refresh, joined, navigate, notify
       <section className="panel detail-panel"><div className="section-heading compact"><div><h2>Who’s coming?</h2></div><span className="count-chip">{going} going</span></div>{!party.rsvps?.length ? <p className="muted">{host ? 'No RSVPs yet.' : going > 0 ? `Guest responses are shared with the host. ${going} going.` : 'Guest responses are shared with the host.'}</p> : <ul className="guest-list">{party.rsvps.map((r, i) => <li key={r.id || `${r.name}-${i}`}><span className={`guest-avatar guest-${i % 3}`}>{r.name?.slice(0, 1).toUpperCase() || '?'}</span><span className="grow"><strong>{r.name || 'Guest'}{r.id === session?.id ? ' (you)' : ''}</strong>{r.attendeeCount > 1 && <small>Group of {r.attendeeCount}</small>}</span><span className={`rsvp-pill ${r.status}`}>{statusLabel[r.status] || 'Responded'}</span></li>)}</ul>}</section>
       </div>
     </div>
-    {host && <section className="host-settings" aria-label="Party settings">
-      <button className="text-button manage-party-toggle" aria-expanded={manageOpen} aria-controls="party-management" onClick={() => { setManageOpen(value => !value); setConfirmDelete(false); }}>Party settings<Icon name="chevron" size={17}/></button>
-      <div className="panel party-management" id="party-management" hidden={!manageOpen}>
-        {!confirmDelete ? <button className="button manage-delete" onClick={() => setConfirmDelete(true)}>Delete party</button> : <div className="delete-confirm">
-          <h2>Delete this party?</h2><p>This removes the party and its invitation for everyone.</p>
+    {host && <div className="host-settings">
+      {!confirmDelete ? <button ref={deleteButton} className="button outline manage-delete" onClick={() => {
+        setConfirmDelete(true);
+        requestAnimationFrame(() => deleteHeading.current?.focus());
+      }}>Delete party</button> : <section className="panel party-management" aria-labelledby="delete-party-heading">
+        <div className="delete-confirm">
+          <h2 id="delete-party-heading" ref={deleteHeading} tabIndex={-1}>Delete this party?</h2><p>This removes the party and its invitation for everyone.</p>
           <div><button className="button danger small" disabled={!!busy} onClick={() => act('delete', async () => { await api.deleteParty(id); await refresh(); notify('Party deleted.'); navigate('/'); })}>{busy === 'delete' ? 'Deleting…' : 'Yes, delete'}</button>
-          <button className="text-button" disabled={!!busy} onClick={() => setConfirmDelete(false)}>Keep party</button></div>
-        </div>}
-      </div>
-    </section>}
+          <button className="text-button" disabled={!!busy} onClick={() => {
+            setConfirmDelete(false);
+            requestAnimationFrame(() => deleteButton.current?.focus());
+          }}>Keep party</button></div>
+        </div>
+      </section>}
+    </div>}
     </div>;
 }
 function InfoPage({ page, navigate }: {
