@@ -209,7 +209,12 @@ main { max-width: 1360px; min-height: 65vh; padding: 48px 48px 64px; margin: aut
 .page-heading h1 em { color: var(--cobalt); }
 .page-heading > p { font-size: 16px; color: var(--muted); max-width: 640px; margin-bottom: 0; }
 .editor-layout { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(330px,.85fr); gap: 44px; align-items: start; }
-.editor-main { min-width: 0; }
+.editor-layout > :not(.editor-preview) { grid-column: 1; min-width: 0; }
+.editor-layout { column-gap: 44px; row-gap: 0; }
+.editor-preview { grid-column: 2; grid-row: 1 / span 5; }
+.editor-sign-in-note { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+.dashboard-sign-in { margin-bottom: 36px; }
+.dashboard-sign-in p { margin: 0 0 8px; color: var(--muted); }
 .form-panel { padding: 28px; margin-bottom: 22px; }
 .form-section-title { display: flex; align-items: center; gap: 13px; margin-bottom: 26px; }
 .form-section-title h2 { font-family: "Space Grotesk", sans-serif; font-size: 22px; font-weight: 500; letter-spacing: -.8px; margin: 0; }
@@ -229,7 +234,7 @@ input:disabled { background: #eeeae0; color: #5c5a54; }
 .add-item-row label { margin-bottom: 0; }
 .grow { flex: 1; min-width: 0; }
 .add-item-row > .grow { flex-basis: 55%; }
-.quantity-field { width: 120px; }
+.quantity-field { width: 210px; max-width: 100%; }
 .add-item-button { min-height: 48px; flex-grow: 1; }
 .add-item-button svg { width: 19px; height: 19px; }
 .pending-item-note { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.65; color: #454f96; margin: 14px 0 0; }
@@ -494,8 +499,8 @@ input:disabled { background: #eeeae0; color: #5c5a54; }
   .ticket-end > .gathering-art { width: 110px; right: -14px; top: 2px; }
   .ticket-open > span { font-size: 10px; }
   .ticket-open { gap: 7px; }
-  .editor-layout { grid-template-columns: minmax(0,1fr); gap: 30px; }
-  .editor-preview { position: static; grid-row: 1; }
+  .editor-layout { display: block; }
+  .editor-preview { position: static; margin-bottom: 22px; }
   .preview-heading { border: 1px solid var(--line); padding: 13px 20px; margin-bottom: 0; background: var(--white); }
   .preview-heading .eyebrow { display: none; }
   .preview-toggle { font-size: 14px; padding: 0; min-height: 31px; }
@@ -627,8 +632,6 @@ input:disabled { background: #eeeae0; color: #5c5a54; }
   .page-heading h1 { font-size: 45px; line-height: 1.04; margin-bottom: 19px; }
   .page-heading > p { font-size: 16px; line-height: 1.7; }
   .back-link { font-size: 14px; margin-bottom: 24px; }
-  .editor-layout { gap: 22px; }
-  .editor-preview { grid-row: 1; }
   .preview-heading { padding: 12px 16px; }
   .preview-toggle { font-size: 14px; }
   #live-invitation-preview { grid-template-columns: 1fr; margin-top: 15px; }
@@ -655,7 +658,7 @@ input:disabled { background: #eeeae0; color: #5c5a54; }
   .form-panel > .muted { font-size: 16px; margin-bottom: 23px; }
   .add-item-row { gap: 13px; }
   .add-item-row > .grow { flex-basis: 100%; }
-  .quantity-field { width: auto; flex: 1; min-width: 100px; }
+  .quantity-field { width: 100%; }
   .add-item-button { padding: 13px 15px; min-width: 112px; }
   .pending-item-note { font-size: 12px; }
   .edit-items strong { font-size: 16px; }
@@ -1053,7 +1056,6 @@ h1, h2, .feature-copy h2, .dashboard-intro h1, .page-heading h1,
 .next-party-appearance .appearance-thumbnail > .ap-original-icon { width: 135px; max-width: 40%; }
 .appearance-panel .form-section-title { flex-wrap: wrap; }
 .appearance-panel .form-section-title h2 { flex: 1; }
-.appearance-panel > .text-button { margin-top: 12px; }
 .preview-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .preview-title-row h2 { font-family: "Space Grotesk", "Segoe UI", sans-serif; font-size: 19px; line-height: 1.4; letter-spacing: -.3px; word-spacing: normal; margin: 0; }
 .preview-change-image { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 9px 12px; border: 1px solid var(--cobalt); color: var(--cobalt); background: var(--white); font-size: 14px; font-weight: 600; line-height: 1.5; }
